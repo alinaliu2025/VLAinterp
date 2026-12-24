@@ -1,7 +1,7 @@
 """
 Step 4: the three figures (CPU).
 
-    python position_vs_task/plot.py --out_dir runs/run9
+    python position_vs_task/plot.py --out_dir runs/run11
 
 Reads strength.csv, probe.csv and actions.csv. Writes plots/strength.png,
 plots/probe.png and plots/first_action.png. Stops if predictions.md is blank.

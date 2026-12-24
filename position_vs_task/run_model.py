@@ -1,7 +1,7 @@
 """
 Step 2: run OpenVLA on every image with each of the 3 instructions (GPU).
 
-    python position_vs_task/run_model.py --out_dir runs/run9
+    python position_vs_task/run_model.py --out_dir runs/run11
 
 Reads images.csv and images/ from --out_dir. Writes:
     hidden.npy    [task, position, scene, layer, slot, 4096] float16

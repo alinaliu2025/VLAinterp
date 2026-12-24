@@ -10,12 +10,15 @@ tasks:
 # Scenes come from ONE task's saved states. The three tasks have the same layout
 # rules but different saved states, so mixing them would change the scene.
 scene_task: plate
-scenes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+# The first 10 of the 50 saved states where the bowl touches nothing at any of the
+# 9 positions (3 cm grid). In the others it overlaps the plate or wine bottle.
+# Changing the grid changes this list.
+scenes: [0, 1, 5, 8, 10, 13, 16, 18, 22, 27]
 
 bowl: akita_black_bowl_1
 grid:                      # meters; pos_id = 3 * x_index + y_index, 4 = middle
   center: [-0.09, 0.0]
-  spacing: 0.03            # change to 0.02 if make_images.py reports a collision
+  spacing: 0.03            # 0.02 still collides with the plate in 16 of the 50 states
 normal_box:                # where the task files place the bowl
   x: [-0.10, -0.08]
   y: [-0.01, 0.01]
@@ -32,5 +35,5 @@ analysis:
   n_probe_shuffles: 5      # shuffled-label probe control, averaged
 
 rollouts:
-  scenes: [0, 1, 2]
+  scenes: [0, 1, 5]
   max_steps: 300

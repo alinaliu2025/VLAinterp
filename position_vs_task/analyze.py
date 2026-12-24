@@ -1,7 +1,7 @@
 """
 Step 3: how strongly does each layer depend on the task and on the position? (CPU)
 
-    python position_vs_task/analyze.py --out_dir runs/run9 --workers 8
+    python position_vs_task/analyze.py --out_dir runs/run11 --workers 8
 
 Reads hidden.npy, meta.json, images.csv. Writes strength.csv, probe.csv (one row
 per layer and slot) and probe_predictions.npz.

@@ -1,6 +1,6 @@
 #!/bin/bash -l
 # run10: position-vs-task rollouts. 9 positions x 3 tasks x 3 scenes = 81 robot
-# attempts, up to 300 steps each. Only after the main figure from run9 has been
+# attempts, up to 300 steps each. Only after the main figure from run11 has been
 # discussed. Resumable: resubmitting skips finished attempts.
 #
 #   cd /fs/ess/PAS2324/alinaliu.12278/VLAinterp && sbatch runs/run10/run10.sbatch

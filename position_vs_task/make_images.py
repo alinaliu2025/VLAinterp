@@ -1,7 +1,7 @@
 """
 Step 1: the same scenes with the bowl in 9 places.
 
-    python position_vs_task/make_images.py --out_dir runs/run9
+    python position_vs_task/make_images.py --out_dir runs/run11
     python position_vs_task/make_images.py --out_dir runs/run8 --scenes 0
 
 Writes images/*.png (exactly what the model sees: rotated, resized to 224,
@@ -95,8 +95,7 @@ def main():
         print(f"[check] largest {name}: {max(r[name] for r in rows)}")
     if problems:
         print("\n".join("[FAIL] " + p for p in problems))
-        raise SystemExit("Checks failed. For collisions, set grid.spacing to 0.02 in "
-                         "config.yaml and rerun.")
+        raise SystemExit("Checks failed. For collisions, choose other scenes in config.yaml.")
     print(f"[done] {len(rows)} images. Now look at {args.out_dir}/contact_sheet.png")
 
 

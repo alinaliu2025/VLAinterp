@@ -23,8 +23,8 @@ Settings are in `config.yaml`. Outputs go to numbered run folders, as in
 source env.sh
 huggingface-cli download openvla/openvla-7b-finetuned-libero-goal   # about 15 GB, once
 sbatch runs/run8/run8.sbatch      # small run: 1 scene, 27 model runs
-sbatch runs/run9/run9.sbatch      # full run, after checking run8
-python position_vs_task/plot.py --out_dir runs/run9
+sbatch runs/run11/run11.sbatch    # full run, after checking run8
+python position_vs_task/plot.py --out_dir runs/run11
 sbatch runs/run10/run10.sbatch    # rollouts, after showing the main figure
 ```
 
@@ -38,5 +38,8 @@ sbatch runs/run10/run10.sbatch    # rollouts, after showing the main figure
   norm, unlike layers 1 to 31.
 - **The image average has no task strength.** Image tokens come before the
   instruction, so they are identical for all three. Those cells are left empty.
+- **The scenes are chosen to avoid collisions.** They are the first 10 saved
+  states where the bowl touches nothing at any position, so layouts with the plate
+  close to the bowl are left out. The choice never looks at model output.
 - **The scenes also differ in the arm's starting pose**, not only in where the
   other objects are. Both count as scene variation.
