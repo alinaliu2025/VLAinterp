@@ -5,7 +5,8 @@ blanks are filled in.
 
 <!-- TODO(human): replace each blank with your prediction. -->
 
-- Task strength across layers will: ______
-- Position strength across layers will: ______
-- Follow rate will be about: ______
-- The result that would surprise me most is: ______
+- Task strength across layers will: high across early layers and low later on
+- Position strength across layers will: start low and possibly be higher in the middle and lower at the end
+- Follow rate will be about: 0.5
+- The result that would surprise me most is: if position strength is high at the beginngng
+
