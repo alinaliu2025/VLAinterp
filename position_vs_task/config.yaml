@@ -1,0 +1,36 @@
+# Settings for the position-vs-task experiment. Every script reads this file.
+suite: libero_goal
+model_id: openvla/openvla-7b-finetuned-libero-goal
+
+# Order here is the task index (axis 0) in hidden.npy.
+tasks:
+  plate: put_the_bowl_on_the_plate
+  stove: put_the_bowl_on_the_stove
+  cabinet: put_the_bowl_on_top_of_the_cabinet
+# Scenes come from ONE task's saved states. The three tasks have the same layout
+# rules but different saved states, so mixing them would change the scene.
+scene_task: plate
+scenes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+bowl: akita_black_bowl_1
+grid:                      # meters; pos_id = 3 * x_index + y_index, 4 = middle
+  center: [-0.09, 0.0]
+  spacing: 0.03            # change to 0.02 if make_images.py reports a collision
+normal_box:                # where the task files place the bowl
+  x: [-0.10, -0.08]
+  y: [-0.01, 0.01]
+
+settle_steps: 10
+max_target_error_cm: 0.5   # settled bowl vs target
+max_other_shift_cm: 0.2    # other objects vs the same scene at the middle position
+max_tilt_deg: 5.0
+
+analysis:
+  seed: 0
+  n_shuffles: 1000         # "no effect" range for position strength
+  n_bootstrap: 1000        # scene resampling for the error bands
+  n_probe_shuffles: 5      # shuffled-label probe control, averaged
+
+rollouts:
+  scenes: [0, 1, 2]
+  max_steps: 300

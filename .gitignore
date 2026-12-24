@@ -17,3 +17,7 @@ slurm-*.out
 # macos
 .DS_Store
 *.log
+
+# position_vs_task: hidden states and per-image PNGs (the contact sheet is kept)
+*.npy
+runs/*/images/
