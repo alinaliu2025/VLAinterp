@@ -21,10 +21,10 @@ PANELS = [("1", "Slot 1 (predicts x)"), ("2", "Slot 2 (predicts y)"),
 
 
 def read_columns(path):
-    """{slot: {column: array over layers}}"""
+    """{slot: {column: array over layers}}; empty cells become nan."""
     with open(path, newline="") as f:
         rows = list(csv.DictReader(f))
-    return {slot: {c: np.array([float(r[c]) for r in rows if r["slot"] == slot])
+    return {slot: {c: np.array([float(r[c] or "nan") for r in rows if r["slot"] == slot])
                    for c in rows[0] if c != "slot"} for slot in common.SLOTS}
 
 
@@ -55,6 +55,11 @@ def plot_strength(data, path, suffix=""):
         d = data[slot]
         ax.set_yscale("log")
         for key, color in (("task", DIM_COLORS[0]), ("position", DIM_COLORS[1])):
+            if np.isnan(d[f"{key}_strength{suffix}"]).all():
+                ax.text(0.03, 0.97, f"No {key} line: image tokens come before\n"
+                        "the instruction, so they cannot depend on it.",
+                        transform=ax.transAxes, va="top", fontsize=8, color=INK)
+                continue
             ax.fill_between(d["layer"], d[f"{key}_lo{suffix}"], d[f"{key}_hi{suffix}"],
                             color=color, alpha=0.15, linewidth=0)
             ax.plot(d["layer"], d[f"{key}_strength{suffix}"], color=color, linewidth=2, label=key)

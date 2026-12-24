@@ -41,8 +41,16 @@ def standardize(h):
 
 
 def strengths(h):
-    """h [T, P, S, D] -> strengths and shares of total variation."""
+    """
+    h [T, P, S, D] -> strengths and shares of total variation.
+
+    If the runs are exactly the same for every task, task and interaction strength
+    are 0 / 0 and come back as nan. This always happens in the image slot: image
+    tokens come before the instruction, so they cannot depend on it. Without the
+    check, rounding error would give an arbitrary number.
+    """
     T, P, S, _ = h.shape
+    same_for_all_tasks = bool((h == h[:1]).all())
     h = h - h.mean((0, 1, 2))
     sq = lambda a: float((a ** 2).sum())
     t, p, s = h.mean((1, 2)), h.mean((0, 2)), h.mean((0, 1))
@@ -58,13 +66,17 @@ def strengths(h):
     dt, dp, ds = T - 1, P - 1, S - 1
     ratio = lambda a, da, b, db: (a / da) / (b / db) if b > 0 else np.nan
     share = lambda a: a / total if total > 0 else np.nan
-    return {
+    out = {
         "task_strength": ratio(ss_t, dt, ss_ts, dt * ds),
         "position_strength": ratio(ss_p, dp, ss_ps, dp * ds),
         "interaction_strength": ratio(ss_tp, dt * dp, ss_tps, dt * dp * ds),
         "task_share": share(ss_t), "position_share": share(ss_p),
         "scene_share": share(ss_s), "interaction_share": share(ss_tp),
     }
+    if same_for_all_tasks:
+        out.update(task_strength=np.nan, interaction_strength=np.nan,
+                   task_share=0.0, interaction_share=0.0)
+    return out
 
 
 def scene_gram(m):
@@ -201,6 +213,9 @@ def analyze_cell(h, xy, a):
         gram_p, gram_t = scene_gram(x.mean(0)), scene_gram(x.mean(1))
         res["position_null95"] = np.percentile(strength_from_gram(gram_p, shuffles), 95)
         for name, gram, L in (("task", gram_t, T), ("position", gram_p, P)):
+            if np.isnan(res[f"{name}_strength"]):
+                res[f"{name}_lo"] = res[f"{name}_hi"] = np.nan
+                continue
             boot = strength_from_gram(gram, resampled_cells(draws, L))
             res[f"{name}_lo"], res[f"{name}_hi"] = log_band(res[f"{name}_strength"], boot)
         row.update({k + suffix: v for k, v in res.items()})
@@ -215,11 +230,13 @@ def _job(job):
 
 
 def write_csv(path, rows):
+    """nan is written as an empty cell."""
+    text = lambda v: ("" if np.isnan(v) else f"{v:.6g}") if isinstance(v, float) else v
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         for r in rows:
-            w.writerow({k: f"{v:.6g}" if isinstance(v, float) else v for k, v in r.items()})
+            w.writerow({k: text(v) for k, v in r.items()})
     print(f"[csv] {path}")
 
 

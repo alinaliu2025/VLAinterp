@@ -4,9 +4,9 @@ Checks for analyze.py on fake data. No GPU, no simulator.
     python position_vs_task/test_analyze.py      (or pytest)
 """
 
-import numpy as np
+import analyze              # first: it limits numpy to one thread
 
-import analyze
+import numpy as np
 
 T, P, S, D = 3, 9, 10, 1024
 GRID = np.array([(x, y) for x in (-1, 0, 1) for y in (-1, 0, 1)], float)
@@ -128,6 +128,25 @@ def test_full_cell():
 
     none, _, _ = analyze.analyze_cell(fake(0, 1), XY / 100, a)
     assert none["position_strength"] < 1.3
+
+
+def test_same_for_all_tasks():
+    """Like the image slot: no task strength, everything else still works."""
+    a = {"seed": 0, "n_shuffles": 200, "n_bootstrap": 200, "n_probe_shuffles": 1}
+    h = fake(0.5, 0)
+    h[:] = h[:1]
+    s, p, _ = analyze.analyze_cell(h.astype(np.float16), XY / 100, a)
+    for suffix in ("", "_raw"):
+        for k in ("task_strength", "task_lo", "task_hi", "interaction_strength"):
+            assert np.isnan(s[k + suffix])
+        assert s["task_share" + suffix] == s["interaction_share" + suffix] == 0
+        assert s["position_lo" + suffix] < s["position_strength" + suffix] < s["position_hi" + suffix]
+        assert s["position_strength" + suffix] > 2 * s["position_null95" + suffix]
+    assert p["r2_x"] > 0.9
+
+    # One differing value is enough to count as a real difference again.
+    h[1, 0, 0, 0] += 1
+    assert np.isfinite(analyze.strengths(h)["task_strength"])
 
 
 if __name__ == "__main__":

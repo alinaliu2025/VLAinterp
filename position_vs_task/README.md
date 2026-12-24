@@ -36,5 +36,7 @@ sbatch runs/run10/run10.sbatch    # rollouts, after showing the main figure
   `set_scene` re-seeds before each reset.
 - **Layer 32 is taken before the final norm.** Hugging Face returns it after the
   norm, unlike layers 1 to 31.
+- **The image average has no task strength.** Image tokens come before the
+  instruction, so they are identical for all three. Those cells are left empty.
 - **The scenes also differ in the arm's starting pose**, not only in where the
   other objects are. Both count as scene variation.
